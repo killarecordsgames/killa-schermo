@@ -1,7 +1,9 @@
 name: Pubblica una versione
+# Quando cambia la versione in addon/manifest.ini, GitHub crea da solo la versione con il file .nvda-addon.
 on:
   push:
-    tags: ["v*"]
+    branches: [main]
+  workflow_dispatch:
 permissions:
   contents: write
 jobs:
@@ -14,13 +16,21 @@ jobs:
           python-version: "3.13"
       - name: Prove
         run: python -m unittest discover -s tests
-      - name: Pacchetto
-        id: p
-        run: echo "file=$(python crea_pacchetto.py)" >> "$GITHUB_OUTPUT"
-      - name: Versione su GitHub
+      - name: Versione
+        id: v
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          v=$(sed -n 's/^version *= *//p' addon/manifest.ini | tr -d '\r ')
+          echo "versione=$v" >> "$GITHUB_OUTPUT"
+          if gh release view "v$v" >/dev/null 2>&1; then echo "nuova=no" >> "$GITHUB_OUTPUT"; else echo "nuova=si" >> "$GITHUB_OUTPUT"; fi
+      - name: Pacchetto e versione su GitHub
+        if: steps.v.outputs.nuova == 'si'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          f=$(python crea_pacchetto.py)
+          note=$(python -c "import configparser,re;t=open('addon/manifest.ini',encoding='utf-8').read();m=re.search(r'changelog = \"\"\"(.*?)\"\"\"',t,re.S);print(m.group(1) if m else 'Nuova versione.')")
           pre=""
-          case "${GITHUB_REF_NAME}" in *-dev*|*-beta*) pre="--prerelease";; esac
-          gh release create "${GITHUB_REF_NAME}" "${{ steps.p.outputs.file }}" --title "KILLA SCHERMO ${GITHUB_REF_NAME#v}" --notes "Vedi le novità nel file manifest.ini." $pre
+          case "${{ steps.v.outputs.versione }}" in *dev*|*beta*) pre="--prerelease";; esac
+          gh release create "v${{ steps.v.outputs.versione }}" "$f" --target "$GITHUB_SHA" --title "KILLA SCHERMO ${{ steps.v.outputs.versione }}" --notes "$note" $pre

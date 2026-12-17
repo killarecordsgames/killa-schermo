@@ -33,6 +33,6 @@ KILLA SCHERMO is an NVDA add-on (Italian interface) that describes images, chart
 
 - `python -m unittest discover -s tests` esegue le prove.
 - `python crea_pacchetto.py` crea il file `.nvda-addon`.
-- Un tag `vX.Y.Z` pubblica la versione su GitHub (con `-dev` diventa una pre-release).
+- Quando cambia la versione in `addon/manifest.ini`, GitHub crea da solo la versione con il file `.nvda-addon`.
 
 Licenza: GNU GPL versione 2. Contatti: info@killarecordsgames.com
