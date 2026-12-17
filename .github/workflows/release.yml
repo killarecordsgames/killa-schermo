@@ -1,0 +1,26 @@
+name: Pubblica una versione
+on:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: write
+jobs:
+  pacchetto:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Prove
+        run: python -m unittest discover -s tests
+      - name: Pacchetto
+        id: p
+        run: echo "file=$(python crea_pacchetto.py)" >> "$GITHUB_OUTPUT"
+      - name: Versione su GitHub
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          pre=""
+          case "${GITHUB_REF_NAME}" in *-dev*|*-beta*) pre="--prerelease";; esac
+          gh release create "${GITHUB_REF_NAME}" "${{ steps.p.outputs.file }}" --title "KILLA SCHERMO ${GITHUB_REF_NAME#v}" --notes "Vedi le novità nel file manifest.ini." $pre
