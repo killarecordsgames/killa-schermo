@@ -21,19 +21,27 @@ ISTRUZIONI = (
 
 # Descrizione dal vivo: si descrive solo quello che cambia.
 NIENTE = "NIENTE"
+LUNGHEZZA_LIVE = {
+	"breve": "in una o al massimo due frasi brevi",
+	"dettagliata": "in tre, cinque frasi, con i dettagli importanti: persone, vestiti, espressioni, azioni, luogo, colori e scritte",
+}
+SOLO_CONTENUTO = (
+	" Descrivi solo il contenuto del video. Non parlare mai del lettore video: non dire se è in pausa o in riproduzione, "
+	"e non descrivere pulsanti, barra di avanzamento, tempo o sottotitoli automatici del sito."
+)
 RICHIESTA_LIVE_PRIMA = (
-	"Sto guardando un video o un'animazione sullo schermo. Descrivi in una o due frasi brevi che cosa si vede adesso: "
-	"chi c'è, dove si trova, che cosa succede, e il testo importante sullo schermo."
+	"Sto guardando un video o un'animazione sullo schermo. Descrivi {lunghezza} che cosa si vede adesso: "
+	"chi c'è, dove si trova, che cosa succede, e il testo importante sullo schermo." + SOLO_CONTENUTO
 )
 RICHIESTA_LIVE = (
 	"Questa è l'immagine di adesso dello stesso video. Finora hai detto: «{prima}». "
-	"Di' in una o al massimo due frasi brevi che cosa si vede o succede adesso, "
-	"senza ripetere con le stesse parole quello che hai già detto. "
+	"Di' {lunghezza} che cosa si vede o succede adesso, "
+	"senza ripetere con le stesse parole quello che hai già detto." + SOLO_CONTENUTO + " "
 	"Rispondi solo " + NIENTE + " se l'immagine mostra esattamente la stessa cosa che hai appena descritto."
 )
 ISTRUZIONI_LIVE = (
 	"Sei l'audiodescrittore di una persona non vedente che usa il lettore di schermo NVDA e sta guardando un video. "
-	"Ricevi immagini dello schermo una dopo l'altra. Rispondi sempre in {lingua}, con al massimo due frasi brevi, "
+	"Ricevi immagini dello schermo una dopo l'altra. Rispondi sempre in {lingua}, con frasi brevi, "
 	"senza formattazione. Descrivi solo le cose nuove; se non è cambiato niente di importante rispondi solo: " + NIENTE + ". "
 	"Non inventare e non dire mai chi è una persona reale a partire dal suo viso."
 )
@@ -190,7 +198,7 @@ def testo_risposta(r):
 	return ""
 
 
-def chiedi(chiave, modelli, conversazione, lingua="italiano"):
+def chiedi(chiave, modelli, conversazione, lingua="italiano", veloce=False):
 	"""Manda la conversazione (lista di turni Gemini) provando i modelli in ordine. Restituisce (testo, modello)."""
 	if not chiave:
 		raise ErroreChiave("manca la chiave")
@@ -198,7 +206,16 @@ def chiedi(chiave, modelli, conversazione, lingua="italiano"):
 	ultimo = None
 	for modello in modelli:
 		try:
-			r = _chiama("POST", f"/models/{modello}:generateContent", chiave, corpo)
+			if veloce:  # per la descrizione dal vivo: ragionamento al minimo, risposta più rapida
+				veloce_corpo = dict(corpo, generationConfig={"thinkingConfig": {"thinkingLevel": "low"}})
+				try:
+					r = _chiama("POST", f"/models/{modello}:generateContent", chiave, veloce_corpo, tempo=20)
+				except urllib.error.HTTPError as e:
+					if e.code != 400 or "API key" in _motivo(e):
+						raise
+					r = _chiama("POST", f"/models/{modello}:generateContent", chiave, corpo, tempo=20)
+			else:
+				r = _chiama("POST", f"/models/{modello}:generateContent", chiave, corpo)
 		except urllib.error.HTTPError as e:
 			motivo = _motivo(e)
 			if e.code in (401, 403) or (e.code == 400 and "API key" in motivo):

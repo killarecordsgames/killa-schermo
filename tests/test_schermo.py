@@ -450,8 +450,12 @@ class ProveAddon(unittest.TestCase):
 		self.assertIn("Un uomo corre sulla spiaggia.", DETTI)
 		self.assertEqual(DETTI[-1], "Descrizione dal vivo spenta.")
 		self.assertEqual(DETTI.count("Un uomo corre sulla spiaggia."), 1)  # lo schermo non cambia: una sola descrizione
-		testo = STATO["richieste"][0][1]["contents"][0]["parts"][1]["text"]
+		corpo = STATO["richieste"][0][1]
+		testo = corpo["contents"][0]["parts"][1]["text"]
 		self.assertIn("video", testo)
+		self.assertIn("una o al massimo due frasi", testo)
+		self.assertIn("pausa", testo)  # non deve parlare del lettore
+		self.assertEqual(corpo["generationConfig"]["thinkingConfig"]["thinkingLevel"], "low")
 		self.assertLessEqual(max(self.n.catture[-1][4:]), 768)
 
 	def test_dal_vivo_con_live_api(self):
@@ -490,6 +494,35 @@ class ProveAddon(unittest.TestCase):
 		self.assertEqual(chieste[-1], ("chiudi",))
 		self.assertEqual([r for r in STATO["richieste"] if "generateContent" in str(r)], [])
 		self.assertEqual(STATO["richieste"], [])  # nessuna richiesta normale: ha risposto la Live API
+
+	def test_dal_vivo_dettagliata(self):
+		self.n.conf["killaSchermo"]["dettaglio"] = "dettagliata"
+		STATO["risposte"] = {"gemini-3.7-flash": risposta("Una donna con un cappotto rosso.")}
+		self.p.script_dal_vivo(None)
+		svuota(self.n.coda, 2.5)
+		self.p.script_dal_vivo(None)
+		svuota(self.n.coda, 0.3)
+		self.assertIn("tre, cinque frasi", STATO["richieste"][0][1]["contents"][0]["parts"][1]["text"])
+		self.assertIn("Una donna con un cappotto rosso.", DETTI)
+
+	def test_veloce_senza_ragionamento_se_rifiutato(self):
+		STATO["richieste"].clear()
+		STATO["risposte"] = {"m": risposta("ok")}
+		vecchio = Finto.do_POST
+
+		def post(h):
+			corpo = json.loads(h.rfile.read(int(h.headers["Content-Length"])))
+			STATO["richieste"].append(("m", corpo))
+			if "generationConfig" in corpo:
+				return h._manda(400, {"error": {"message": "thinking_level is not supported"}})
+			h._manda(*risposta("ok"))
+
+		Finto.do_POST = post
+		try:
+			self.assertEqual(servizi.chiedi("buona", ["m"], [], veloce=True)[0], "ok")
+		finally:
+			Finto.do_POST = vecchio
+		self.assertEqual(len(STATO["richieste"]), 2)
 
 	def test_dal_vivo_quota_finita(self):
 		STATO["risposte"] = {"gemini-3.7-flash": (429, {"error": {"message": "quota"}}), "gemini-3.6-flash": (429, {"error": {"message": "quota"}})}

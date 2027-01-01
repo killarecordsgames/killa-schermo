@@ -308,6 +308,11 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 			self.chiave_modelli = chiave
 		return self.modelli
 
+	def _modelli_veloci(self, chiave):
+		"""Per la descrizione dal vivo: prima il modello Lite, che risponde più in fretta, poi gli altri."""
+		modelli = self._modelli(chiave)
+		return sorted(modelli, key=lambda m: "lite" not in m)
+
 	def _manca_chiave(self):
 		ui.message(_("Manca la chiave di Google Gemini. Ti apro le impostazioni di KILLA SCHERMO."))
 		wx.CallAfter(gui.mainFrame.popupSettingsDialog, settingsDialogs.NVDASettingsDialog, PannelloSchermo)
@@ -511,8 +516,11 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 				continue
 			ultima_impronta, ultima_volta = adesso, time.time()
 			wx.CallAfter(tones.beep, 520, 20)  # un tic leggero: sta guardando lo schermo
+			lunghezza = servizi.LUNGHEZZA_LIVE[_impostazione("dettaglio")]
 			richiesta = (
-				servizi.RICHIESTA_LIVE.format(prima=detto[-400:]) if detto else servizi.RICHIESTA_LIVE_PRIMA
+				servizi.RICHIESTA_LIVE.format(prima=detto[-400:], lunghezza=lunghezza)
+				if detto
+				else servizi.RICHIESTA_LIVE_PRIMA.format(lunghezza=lunghezza)
 			)
 			testo = None
 			if usa_live:
@@ -538,9 +546,10 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 				try:
 					testo, _m = servizi.chiedi(
 						chiave,
-						self._modelli(chiave),
+						self._modelli_veloci(chiave),
 						[{"role": "user", "parts": [servizi.parte_immagine(png), {"text": richiesta}]}],
 						lingua,
+						veloce=True,
 					)
 					testo = _traduci_risposta(testo)
 					errori = 0
