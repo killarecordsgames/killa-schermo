@@ -165,3 +165,6 @@ msgstr "تم الحفظ. من الآن يقرأه NVDA «{nome}»."
 msgid "La finestra del video è stata chiusa."
 msgstr "تم إغلاق نافذة الفيديو."
 
+msgid "La descrizione dal vivo ha avuto un problema."
+msgstr "واجه الوصف المباشر مشكلة."
+

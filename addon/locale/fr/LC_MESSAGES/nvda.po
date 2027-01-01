@@ -165,3 +165,6 @@ msgstr "Enregistré. Désormais NVDA le lit «{nome}»."
 msgid "La finestra del video è stata chiusa."
 msgstr "La fenêtre de la vidéo a été fermée."
 
+msgid "La descrizione dal vivo ha avuto un problema."
+msgstr "La description en direct a rencontré un problème."
+

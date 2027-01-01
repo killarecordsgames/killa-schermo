@@ -100,6 +100,7 @@ def _cattura(rett, minimo=0, massimo=immagine.LATO_MASSIMO):
 
 
 LATO_IMPRONTA = 48  # l'immagine piccolissima per capire se lo schermo è cambiato
+CONTROLLO_LIVE = 20  # secondi dopo cui si guarda di nuovo anche se la scena cambia poco
 LATO_LIVE = 768  # immagini più leggere per la descrizione dal vivo: meno attesa e meno quota
 
 
@@ -445,6 +446,21 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 			_di(testo)
 
 	def _giro_live(self, stato):
+		"""Fa girare la descrizione dal vivo: un errore imprevisto non la ferma in silenzio."""
+		errori = 0
+		while not stato["ferma"].is_set():
+			try:
+				self._giro_live_vero(stato)
+				return
+			except Exception:
+				log.error("KILLA SCHERMO: errore nella descrizione dal vivo", exc_info=True)
+				errori += 1
+				if errori >= 3:
+					self._ferma_live(motivo=_("La descrizione dal vivo ha avuto un problema."))
+					return
+				stato["ferma"].wait(2)
+
+	def _giro_live_vero(self, stato):
 		"""Guarda lo schermo una volta al secondo; descrive solo quando la scena è cambiata
 		e sono passati almeno i secondi scelti nelle impostazioni."""
 		import time
@@ -480,16 +496,21 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 			except Exception:
 				log.debugWarning("KILLA SCHERMO: impronta non riuscita", exc_info=True)
 				continue
+			passati = time.time() - ultima_volta
+			if passati < _impostazione("live_intervallo"):
+				continue  # aspettiamo: la prossima volta si confronta ancora con l'immagine descritta
 			if ultima_impronta is not None and not live.cambiata(ultima_impronta, adesso):
-				continue
-			if time.time() - ultima_volta < _impostazione("live_intervallo"):
-				continue  # la scena è cambiata, ma aspettiamo: la prossima volta si confronta ancora con la vecchia
+				# scena quasi uguale: se però qualcosa si muove, ogni tanto si guarda lo stesso
+				if passati < CONTROLLO_LIVE or not live.mossa(ultima_impronta, adesso):
+					continue
+			log.debug(f"KILLA SCHERMO dal vivo: riquadri cambiati {live.riquadri_cambiati(ultima_impronta, adesso)}")
 			try:
 				png = _cattura(rett, massimo=LATO_LIVE)
 			except Exception:
 				log.debugWarning("KILLA SCHERMO: cattura dal vivo non riuscita", exc_info=True)
 				continue
 			ultima_impronta, ultima_volta = adesso, time.time()
+			wx.CallAfter(tones.beep, 520, 20)  # un tic leggero: sta guardando lo schermo
 			richiesta = (
 				servizi.RICHIESTA_LIVE.format(prima=detto[-400:]) if detto else servizi.RICHIESTA_LIVE_PRIMA
 			)
@@ -544,7 +565,7 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 			if live.niente(testo, servizi.NIENTE):
 				continue
 			testo = servizi.pulisci(testo)
-			detto = (detto + " " + testo).strip()
+			detto = (detto + " " + testo).strip()[-600:]
 			self.ultima = testo
 			self._parla_live(stato, testo)
 

@@ -26,10 +26,10 @@ RICHIESTA_LIVE_PRIMA = (
 	"chi c'è, dove si trova, che cosa succede, e il testo importante sullo schermo."
 )
 RICHIESTA_LIVE = (
-	"Questa è la nuova immagine dello stesso video. Prima avevi detto: «{prima}». "
-	"Di' in una o al massimo due frasi brevi solo quello che è cambiato o che succede di nuovo "
-	"(una nuova scena, una persona che entra o esce, un'azione, una scritta). "
-	"Non ripetere quello che hai già detto. Se non è cambiato niente di importante rispondi solo: " + NIENTE
+	"Questa è l'immagine di adesso dello stesso video. Finora hai detto: «{prima}». "
+	"Di' in una o al massimo due frasi brevi che cosa si vede o succede adesso, "
+	"senza ripetere con le stesse parole quello che hai già detto. "
+	"Rispondi solo " + NIENTE + " se l'immagine mostra esattamente la stessa cosa che hai appena descritto."
 )
 ISTRUZIONI_LIVE = (
 	"Sei l'audiodescrittore di una persona non vedente che usa il lettore di schermo NVDA e sta guardando un video. "

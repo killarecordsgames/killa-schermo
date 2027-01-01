@@ -76,7 +76,7 @@ def prepara_nvda(cartella):
 	_modulo("ui", message=lambda t: DETTI.append(t), browseableMessage=lambda *a, **k: DETTI.append(("FINESTRA", a[0])))
 	coda = []
 	_modulo("wx", CallAfter=lambda f, *a, **k: coda.append((f, a)), CallLater=lambda ms, f, *a: f(*a), ID_OK=5100, TextEntryDialog=Dialogo)
-	_modulo("logHandler", log=types.SimpleNamespace(error=lambda *a, **k: None, debugWarning=lambda *a, **k: None))
+	_modulo("logHandler", log=types.SimpleNamespace(error=lambda *a, **k: None, debugWarning=lambda *a, **k: None, debug=lambda *a, **k: None, info=lambda *a, **k: None))
 	conta = {"n": 0}
 	_modulo("scriptHandler", getLastScriptRepeatCount=lambda: conta["n"], script=lambda **k: (lambda f: f))
 	catture = []
@@ -263,16 +263,24 @@ class WSFinto:
 
 class ProveLive(unittest.TestCase):
 	def test_impronta_e_cambio(self):
-		nero = b"\x00\x00\x00\x00" * 100
-		bianco = b"\xff\xff\xff\x00" * 100
-		a, b = live.impronta(nero, 10, 10), live.impronta(bianco, 10, 10)
-		self.assertEqual(len(a), 100)
+		nero = b"\x00\x00\x00\x00" * 256
+		bianco = b"\xff\xff\xff\x00" * 256
+		a, b = live.impronta(nero, 16, 16), live.impronta(bianco, 16, 16)
+		self.assertEqual(a[:2], (16, 16))
 		self.assertFalse(live.cambiata(a, a))
 		self.assertTrue(live.cambiata(a, b))
-		poco = bytearray(a)
-		poco[0] = 255  # un pixel solo: non è una scena nuova
-		self.assertFalse(live.cambiata(a, bytes(poco)))
 		self.assertTrue(live.cambiata(None, a))
+		# un pixel solo: non è una scena nuova
+		poco = bytearray(a[2]); poco[0] = 255
+		self.assertFalse(live.cambiata(a, (16, 16, bytes(poco))))
+		self.assertTrue(live.mossa(a, (16, 16, bytes(poco))))
+		# un video piccolo (un ottavo della pagina) che cambia scena: conta
+		video = bytearray(a[2])
+		for y in range(4):
+			for x in range(8):
+				video[y * 16 + x] = 200
+		self.assertTrue(live.cambiata(a, (16, 16, bytes(video))))
+		self.assertLess(live.differenza(a, (16, 16, bytes(video))), 0.13)
 
 	def test_niente(self):
 		self.assertTrue(live.niente("NIENTE."))

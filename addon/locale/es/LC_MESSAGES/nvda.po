@@ -165,3 +165,6 @@ msgstr "Guardado. A partir de ahora NVDA lo lee «{nome}»."
 msgid "La finestra del video è stata chiusa."
 msgstr "Se ha cerrado la ventana del vídeo."
 
+msgid "La descrizione dal vivo ha avuto un problema."
+msgstr "La descripción en directo ha tenido un problema."
+

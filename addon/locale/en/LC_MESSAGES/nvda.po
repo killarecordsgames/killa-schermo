@@ -165,3 +165,6 @@ msgstr "Saved. From now on NVDA reads it as «{nome}»."
 msgid "La finestra del video è stata chiusa."
 msgstr "The video window was closed."
 
+msgid "La descrizione dal vivo ha avuto un problema."
+msgstr "Live description ran into a problem."
+

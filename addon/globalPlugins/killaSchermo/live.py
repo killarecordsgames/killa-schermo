@@ -21,26 +21,48 @@ TEMPO_LIVE = 20  # secondi per ogni risposta
 
 # ---------------------------------------------------------------- differenza tra due immagini
 def impronta(bgra, larghezza, altezza):
-	"""Immagine piccolissima in scala di grigi (un byte per pixel) dai byte BGRA di Windows."""
+	"""Immagine piccolissima in scala di grigi dai byte BGRA di Windows: (larghezza, altezza, un byte per pixel)."""
 	dati = bytes(bgra)
 	n = larghezza * altezza
 	if len(dati) < n * 4:
 		raise ValueError("dati dell'immagine incompleti")
 	b, g, r = dati[0 : n * 4 : 4], dati[1 : n * 4 : 4], dati[2 : n * 4 : 4]
-	return bytes((r[i] * 30 + g[i] * 59 + b[i] * 11) // 100 for i in range(n))
+	return larghezza, altezza, bytes((r[i] * 30 + g[i] * 59 + b[i] * 11) // 100 for i in range(n))
+
+
+GRIGLIA = 8  # lo schermo si divide in 8 x 8 riquadri
+
+
+def riquadri_cambiati(a, b):
+	"""Quanti riquadri della griglia sono cambiati. Così anche un video piccolo in una pagina grande conta."""
+	if not a or not b or a[:2] != b[:2]:
+		return GRIGLIA * GRIGLIA
+	w, h, pa = a
+	pb = b[2]
+	conta = {}
+	for i, (x, y) in enumerate(zip(pa, pb)):
+		if abs(x - y) > 24:
+			k = ((i % w) * GRIGLIA // w, (i // w) * GRIGLIA // h)
+			conta[k] = conta.get(k, 0) + 1
+	per_riquadro = max(1, (w * h) // (GRIGLIA * GRIGLIA))
+	return sum(1 for v in conta.values() if v >= per_riquadro * 0.3)
 
 
 def differenza(a, b):
-	"""Quanto sono diverse due impronte, da 0 (uguali) a 1 (completamente diverse)."""
-	if not a or not b or len(a) != len(b):
+	"""Quanta parte dell'immagine è cambiata, da 0 a 1."""
+	if not a or not b or a[:2] != b[:2]:
 		return 1.0
-	cambiati = sum(1 for x, y in zip(a, b) if abs(x - y) > 24)
-	return cambiati / len(a)
+	return sum(1 for x, y in zip(a[2], b[2]) if abs(x - y) > 24) / max(1, len(a[2]))
 
 
-def cambiata(a, b, soglia=0.12):
+def cambiata(a, b, riquadri=2):
 	"""True se la scena è cambiata abbastanza da meritare una nuova descrizione."""
-	return differenza(a, b) >= soglia
+	return riquadri_cambiati(a, b) >= riquadri
+
+
+def mossa(a, b):
+	"""True se sullo schermo si muove qualcosa, anche poco (per il controllo ogni tanto)."""
+	return differenza(a, b) > 0.003
 
 
 def niente(testo, parola="NIENTE"):
