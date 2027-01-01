@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head><meta charset="utf-8"><title>KILLA SCHERMO - Guide</title></head>
+<body>
+<h1>KILLA SCHERMO</h1>
+<p>An NVDA add-on by Killa Records. It uses artificial intelligence to describe what NVDA can't read: images, charts, icons, unlabeled buttons and whole windows. And with live description it tells you what happens in a video while you watch it.</p>
+
+<h2>Before you start: the key</h2>
+<p>KILLA SCHERMO uses Google Gemini. You need a free key, which you create only once.</p>
+<ol>
+<li>Open the NVDA menu, Preferences, Settings, and choose the KILLA SCHERMO category.</li>
+<li>Press «Create a key»: the Google website opens. Sign in with your Google account and create the key.</li>
+<li>Copy the key, go back to the settings and paste it into the «Google Gemini key» field.</li>
+<li>Press «Test the key». If you hear «The key works», press OK.</li>
+</ol>
+
+<h2>Commands</h2>
+<ul>
+<li><strong>NVDA+Alt+D</strong>: describes the object you are on (an image, a button, a chart).</li>
+<li><strong>NVDA+Alt+D pressed twice</strong>: describes the whole screen.</li>
+<li><strong>NVDA+Alt+F</strong>: describes the foreground window.</li>
+<li><strong>NVDA+Alt+L</strong>: turns live description on or off (see below).</li>
+<li><strong>NVDA+Alt+Q</strong>: ask a question about what was just described, for example «what colour is the button?».</li>
+<li><strong>NVDA+Alt+V</strong>: shows the last description in a window, to read it calmly or copy it.</li>
+<li><strong>NVDA+Alt+N</strong>: give a name to the button or icon you are on. KILLA SCHERMO suggests a name by looking at the element; correct it if you like and press Enter. To delete the name, empty the field and press Enter.</li>
+</ul>
+<p>While you wait for the answer you hear a soft beep. You can change the keys in NVDA, Preferences, Input gestures, KILLA SCHERMO category.</p>
+
+<h2>Live description</h2>
+<p>Start a video (YouTube, a film, a live stream) and press NVDA+Alt+L. KILLA SCHERMO looks at the window once a second and, only when the scene really changes, tells you in one or two sentences what changed: a new scene, someone coming in, a caption. If nothing changes, it stays quiet. Press NVDA+Alt+L again to turn it off.</p>
+<p>In the settings you choose how often at most it may speak (2, 3, 5, 10 or 15 seconds). Fewer seconds give you more detail but use up Gemini's free requests sooner.</p>
+<p>KILLA SCHERMO first tries Gemini's fast connection (Live API). If it doesn't work with your key, it switches by itself to normal requests, with nothing for you to do. If the free requests run out, it tells you clearly and turns live description off: try again after a few minutes, or the next day.</p>
+
+<h2>Languages</h2>
+<p>KILLA SCHERMO speaks Italian, English, Spanish, French and Arabic: it uses NVDA's language, and Gemini answers in that language too.</p>
+
+<h2>If Gemini doesn't answer</h2>
+<p>If the Internet is down or Gemini is struggling, KILLA SCHERMO tries other Gemini models by itself. If none answers, it reads the text with Windows OCR, which works even without the Internet. You can turn this off in the settings.</p>
+
+<h2>Privacy</h2>
+<p>The images you ask to describe, and those of live description, are sent to Google. With the free key Google may use them to improve its services. Don't use KILLA SCHERMO on bank accounts, medical records or other private things. The names you give to buttons stay only on your computer.</p>
+
+<h2>Updates</h2>
+<p>KILLA SCHERMO is in the NVDA Add-on Store (NVDA menu, Tools, Add-on Store). When a new version comes out, the store tells you and you install it with «Update».</p>
+
+<h2>Support KILLA SCHERMO</h2>
+<p>KILLA SCHERMO is free. If you find it useful, you can help us make more accessible apps with a donation: <a href="https://www.killarecordsgames.com/sostienici">www.killarecordsgames.com/sostienici</a></p>
+
+<h2>Code and feedback</h2>
+<p>The code is public, under the GPL 2 licence: <a href="https://github.com/killarecordsgames/killa-schermo">github.com/killarecordsgames/killa-schermo</a>. For problems or ideas write to info@killarecordsgames.com.</p>
+
+<p>Killa Records - <a href="https://www.killarecordsgames.com">www.killarecordsgames.com</a> - info@killarecordsgames.com</p>
+</body>
+</html>

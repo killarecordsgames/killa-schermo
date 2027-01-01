@@ -6,13 +6,13 @@ import zlib
 LATO_MASSIMO = 1568  # oltre questo lato i modelli rimpiccioliscono comunque
 
 
-def misura(larghezza, altezza, minimo=0):
+def misura(larghezza, altezza, minimo=0, massimo=LATO_MASSIMO):
 	"""Dimensioni dell'immagine da mandare: rimpicciolisce le grandi e, se serve, ingrandisce le piccole
 	(un pulsante di 24 pixel si riconosce meglio a 96)."""
 	lato = max(larghezza, altezza)
 	fattore = 1.0
-	if lato > LATO_MASSIMO:
-		fattore = LATO_MASSIMO / lato
+	if lato > massimo:
+		fattore = massimo / lato
 	elif minimo and lato < minimo:
 		fattore = min(4.0, minimo / max(lato, 1))
 	return max(1, round(larghezza * fattore)), max(1, round(altezza * fattore))

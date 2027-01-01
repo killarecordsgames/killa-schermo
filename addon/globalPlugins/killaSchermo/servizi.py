@@ -13,10 +13,29 @@ RISERVA = ["gemini-3.7-flash", "gemini-3.6-flash", "gemini-3.5-flash", "gemini-3
 
 ISTRUZIONI = (
 	"Sei l'assistente di una persona non vedente che usa il lettore di schermo NVDA. "
-	"Rispondi sempre in italiano, con frasi brevi e semplici, adatte a essere lette da una voce sintetica. "
+	"Rispondi sempre in {lingua}, con frasi brevi e semplici, adatte a essere lette da una voce sintetica. "
 	"Non usare elenchi puntati, asterischi, cancelletti, tabelle né altra formattazione. "
 	"Non inventare niente che non si vede; se qualcosa non è chiaro, dillo. "
 	"Non dire mai chi è una persona reale a partire dal suo viso: descrivi solo quello che si vede."
+)
+
+# Descrizione dal vivo: si descrive solo quello che cambia.
+NIENTE = "NIENTE"
+RICHIESTA_LIVE_PRIMA = (
+	"Sto guardando un video o un'animazione sullo schermo. Descrivi in una o due frasi brevi che cosa si vede adesso: "
+	"chi c'è, dove si trova, che cosa succede, e il testo importante sullo schermo."
+)
+RICHIESTA_LIVE = (
+	"Questa è la nuova immagine dello stesso video. Prima avevi detto: «{prima}». "
+	"Di' in una o al massimo due frasi brevi solo quello che è cambiato o che succede di nuovo "
+	"(una nuova scena, una persona che entra o esce, un'azione, una scritta). "
+	"Non ripetere quello che hai già detto. Se non è cambiato niente di importante rispondi solo: " + NIENTE
+)
+ISTRUZIONI_LIVE = (
+	"Sei l'audiodescrittore di una persona non vedente che usa il lettore di schermo NVDA e sta guardando un video. "
+	"Ricevi immagini dello schermo una dopo l'altra. Rispondi sempre in {lingua}, con al massimo due frasi brevi, "
+	"senza formattazione. Descrivi solo le cose nuove; se non è cambiato niente di importante rispondi solo: " + NIENTE + ". "
+	"Non inventare e non dire mai chi è una persona reale a partire dal suo viso."
 )
 
 RICHIESTE = {
@@ -37,10 +56,24 @@ RICHIESTE = {
 	),
 	"nome": (
 		"Questa immagine mostra un elemento di un programma (ruolo: {ruolo}) che il lettore di schermo legge "
-		"senza nome. Rispondi solo con il nome da dargli: al massimo quattro parole in italiano che dicono "
+		"senza nome. Rispondi solo con il nome da dargli: al massimo quattro parole in {lingua} che dicono "
 		"che cosa fa, per esempio «Invia», «Impostazioni», «Aggiungi ai preferiti». Niente altro."
 	),
 }
+
+
+BLOCCATA = "Google non ha voluto descrivere questa immagine."
+
+# Lingua delle risposte: quella di NVDA (codice come "it", "en_GB", "ar").
+LINGUE = {"it": "italiano", "en": "inglese", "es": "spagnolo", "fr": "francese", "ar": "arabo"}
+
+
+def nome_lingua(codice):
+	return LINGUE.get((codice or "it").split("_")[0].lower(), "inglese")
+
+
+def istruzioni(lingua="italiano"):
+	return ISTRUZIONI.format(lingua=lingua)
 
 
 class ErroreChiave(Exception):
@@ -88,6 +121,26 @@ def scegli_modelli(nomi):
 	return scelti or list(RISERVA)
 
 
+def modelli_live(chiave):
+	"""Modelli che funzionano con la Live API (collegamento continuo), dal più nuovo. Lista vuota se non ce ne sono."""
+	try:
+		r = _chiama("GET", "/models?pageSize=1000", chiave, tempo=15)
+	except Exception:
+		return []
+	nomi = []
+	for m in r.get("models", []):
+		if "bidiGenerateContent" in m.get("supportedGenerationMethods", []):
+			nomi.append(m.get("name", "").split("/")[-1])
+
+	def ordine(n):
+		v = re.search(r"gemini-(\d+(?:\.\d+)*)", n)
+		num = tuple(int(x) for x in v.group(1).split(".")) if v else (0,)
+		# prima i modelli senza ragionamento lungo (rispondono prima), poi i più nuovi, poi quelli non di prova
+		return ("thinking" not in n, num, "preview" not in n)
+
+	return sorted([n for n in nomi if n], key=ordine, reverse=True)
+
+
 def elenco_modelli(chiave):
 	try:
 		r = _chiama("GET", "/models?pageSize=1000", chiave, tempo=15)
@@ -133,15 +186,15 @@ def testo_risposta(r):
 			return pulisci(t)
 	motivo = (r.get("promptFeedback") or {}).get("blockReason")
 	if motivo:
-		return "Google non ha voluto descrivere questa immagine."
+		return BLOCCATA
 	return ""
 
 
-def chiedi(chiave, modelli, conversazione):
+def chiedi(chiave, modelli, conversazione, lingua="italiano"):
 	"""Manda la conversazione (lista di turni Gemini) provando i modelli in ordine. Restituisce (testo, modello)."""
 	if not chiave:
 		raise ErroreChiave("manca la chiave")
-	corpo = {"system_instruction": {"parts": [{"text": ISTRUZIONI}]}, "contents": conversazione}
+	corpo = {"system_instruction": {"parts": [{"text": istruzioni(lingua)}]}, "contents": conversazione}
 	ultimo = None
 	for modello in modelli:
 		try:

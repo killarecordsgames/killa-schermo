@@ -11,9 +11,12 @@ KILLA SCHERMO descrive con l'intelligenza artificiale (Google Gemini) quello che
 | NVDA+Alt+D | Descrive l'oggetto dove ti trovi |
 | NVDA+Alt+D due volte | Descrive tutto lo schermo |
 | NVDA+Alt+F | Descrive la finestra in primo piano |
+| NVDA+Alt+L | Accende o spegne la descrizione dal vivo dei video |
 | NVDA+Alt+Q | Fai una domanda sull'ultima descrizione |
 | NVDA+Alt+V | Mostra l'ultima descrizione in una finestra |
 | NVDA+Alt+N | Dai un nome al pulsante o all'icona dove ti trovi |
+
+Lingue: italiano, inglese, spagnolo, francese e arabo (si usa la lingua di NVDA; anche Gemini risponde in quella lingua).
 
 Serve una chiave gratuita di Google Gemini: nelle impostazioni di NVDA, categoria KILLA SCHERMO, c'è il pulsante per crearla.
 

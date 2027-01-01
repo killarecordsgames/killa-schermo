@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="es" dir="ltr">
+<head><meta charset="utf-8"><title>KILLA SCHERMO - Guía</title></head>
+<body>
+<h1>KILLA SCHERMO</h1>
+<p>Un complemento para NVDA de Killa Records. Describe con inteligencia artificial lo que NVDA no puede leer: imágenes, gráficos, iconos, botones sin nombre y ventanas enteras. Y con la descripción en directo te cuenta los vídeos mientras los ves.</p>
+
+<h2>Antes de empezar: la clave</h2>
+<p>KILLA SCHERMO usa Google Gemini. Necesitas una clave gratuita, que se crea una sola vez.</p>
+<ol>
+<li>Abre el menú de NVDA, Preferencias, Opciones, y elige la categoría KILLA SCHERMO.</li>
+<li>Pulsa «Crear una clave»: se abre la web de Google. Entra con tu cuenta de Google y crea la clave.</li>
+<li>Copia la clave, vuelve a las opciones y pégala en el campo «Clave de Google Gemini».</li>
+<li>Pulsa «Probar la clave». Si oyes «La clave funciona», pulsa Aceptar.</li>
+</ol>
+
+<h2>Los comandos</h2>
+<ul>
+<li><strong>NVDA+Alt+D</strong>: describe el objeto donde estás (una imagen, un botón, un gráfico).</li>
+<li><strong>NVDA+Alt+D pulsado dos veces</strong>: describe toda la pantalla.</li>
+<li><strong>NVDA+Alt+F</strong>: describe la ventana en primer plano.</li>
+<li><strong>NVDA+Alt+L</strong>: activa o desactiva la descripción en directo (ver abajo).</li>
+<li><strong>NVDA+Alt+Q</strong>: haz una pregunta sobre lo que se acaba de describir, por ejemplo «¿de qué color es el botón?».</li>
+<li><strong>NVDA+Alt+V</strong>: muestra la última descripción en una ventana, para leerla con calma o copiarla.</li>
+<li><strong>NVDA+Alt+N</strong>: da un nombre al botón o al icono donde estás. KILLA SCHERMO te propone un nombre mirando el elemento; corrígelo si quieres y pulsa Intro. Para borrar el nombre, vacía el campo y pulsa Intro.</li>
+</ul>
+<p>Mientras esperas la respuesta oyes un pitido suave. Puedes cambiar las teclas en NVDA, Preferencias, Gestos de entrada, categoría KILLA SCHERMO.</p>
+
+<h2>La descripción en directo</h2>
+<p>Pon un vídeo (YouTube, una película, un directo) y pulsa NVDA+Alt+L. KILLA SCHERMO mira la ventana una vez por segundo y, solo cuando la escena cambia de verdad, te dice en una o dos frases qué ha cambiado: una escena nueva, alguien que entra, un texto. Si no cambia nada, se queda callado. Para desactivarla pulsa otra vez NVDA+Alt+L.</p>
+<p>En las opciones eliges cada cuántos segundos como máximo puede hablar (2, 3, 5, 10 o 15). Con menos segundos oyes más detalles pero gastas antes las solicitudes gratuitas de Gemini.</p>
+<p>KILLA SCHERMO prueba primero la conexión rápida de Gemini (Live API). Si no funciona con tu clave, pasa solo a las solicitudes normales, sin que tengas que hacer nada. Si se acaban las solicitudes gratuitas, te lo dice claramente y desactiva la descripción en directo: vuelve a intentarlo en unos minutos o al día siguiente.</p>
+
+<h2>Los idiomas</h2>
+<p>KILLA SCHERMO habla italiano, inglés, español, francés y árabe: usa el idioma de NVDA, y Gemini también te responde en ese idioma.</p>
+
+<h2>Si Gemini no responde</h2>
+<p>Si Internet no funciona o Gemini tiene problemas, KILLA SCHERMO prueba solo otros modelos de Gemini. Si ninguno responde, lee el texto con el OCR de Windows, que funciona incluso sin Internet. Puedes desactivar esta opción en las opciones.</p>
+
+<h2>Privacidad</h2>
+<p>Las imágenes que pides describir, y las de la descripción en directo, se envían a Google. Con la clave gratuita, Google puede usarlas para mejorar sus servicios. No uses KILLA SCHERMO con cuentas bancarias, informes médicos u otras cosas privadas. Los nombres que das a los botones se quedan solo en tu ordenador.</p>
+
+<h2>Actualizaciones</h2>
+<p>KILLA SCHERMO está en la tienda de complementos de NVDA (menú de NVDA, Herramientas, Tienda de complementos). Cuando sale una versión nueva, la tienda te avisa y la instalas con «Actualizar».</p>
+
+<h2>Apoya KILLA SCHERMO</h2>
+<p>KILLA SCHERMO es gratis. Si te resulta útil, puedes ayudarnos a hacer más apps accesibles con un donativo: <a href="https://www.killarecordsgames.com/sostienici">www.killarecordsgames.com/sostienici</a></p>
+
+<h2>Código y sugerencias</h2>
+<p>El código es público, con licencia GPL 2: <a href="https://github.com/killarecordsgames/killa-schermo">github.com/killarecordsgames/killa-schermo</a>. Para problemas o ideas escribe a info@killarecordsgames.com.</p>
+
+<p>Killa Records - <a href="https://www.killarecordsgames.com">www.killarecordsgames.com</a> - info@killarecordsgames.com</p>
+</body>
+</html>

@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="it">
+<html lang="it" dir="ltr">
 <head><meta charset="utf-8"><title>KILLA SCHERMO - Guida</title></head>
 <body>
 <h1>KILLA SCHERMO</h1>
-<p>Un add-on per NVDA di Killa Records. Ti descrive con l'intelligenza artificiale quello che NVDA non riesce a leggere: immagini, grafici, icone, pulsanti senza nome e finestre intere.</p>
+<p>Un add-on per NVDA di Killa Records. Ti descrive con l'intelligenza artificiale quello che NVDA non riesce a leggere: immagini, grafici, icone, pulsanti senza nome e finestre intere. E con la descrizione dal vivo ti racconta i video mentre li guardi.</p>
 
 <h2>Prima di cominciare: la chiave</h2>
 <p>KILLA SCHERMO usa Google Gemini. Serve una chiave gratuita, che si crea una volta sola.</p>
@@ -19,23 +19,32 @@
 <li><strong>NVDA+Alt+D</strong>: descrive l'oggetto dove ti trovi (un'immagine, un pulsante, un grafico).</li>
 <li><strong>NVDA+Alt+D premuto due volte</strong>: descrive tutto lo schermo.</li>
 <li><strong>NVDA+Alt+F</strong>: descrive la finestra in primo piano.</li>
-<li><strong>NVDA+Alt+Q</strong>: fai una domanda su quello che è stato appena descritto, per esempio «di che colore è il pulsante?» o «cosa c'è scritto in basso?».</li>
+<li><strong>NVDA+Alt+L</strong>: accende o spegne la descrizione dal vivo (vedi sotto).</li>
+<li><strong>NVDA+Alt+Q</strong>: fai una domanda su quello che è stato appena descritto, per esempio «di che colore è il pulsante?».</li>
 <li><strong>NVDA+Alt+V</strong>: mostra l'ultima descrizione in una finestra, per leggerla con calma o copiarla.</li>
-<li><strong>NVDA+Alt+N</strong>: dai un nome al pulsante o all'icona dove ti trovi. KILLA SCHERMO ti propone un nome guardando l'elemento; tu lo correggi se vuoi e premi Invio. Da quel momento NVDA legge l'elemento con quel nome. Per cancellare il nome, svuota il campo e premi Invio.</li>
+<li><strong>NVDA+Alt+N</strong>: dai un nome al pulsante o all'icona dove ti trovi. KILLA SCHERMO ti propone un nome guardando l'elemento; tu lo correggi se vuoi e premi Invio. Per cancellare il nome, svuota il campo e premi Invio.</li>
 </ul>
 <p>Mentre aspetti la risposta senti un bip leggero. Puoi cambiare i tasti da NVDA, Opzioni, Gesti e tasti di immissione, categoria KILLA SCHERMO.</p>
+
+<h2>La descrizione dal vivo</h2>
+<p>Fai partire un video (YouTube, un film, una diretta) e premi NVDA+Alt+L. KILLA SCHERMO guarda la finestra una volta al secondo e, solo quando la scena cambia davvero, ti dice in una o due frasi che cosa è cambiato: una nuova scena, una persona che entra, una scritta. Se non cambia niente, sta zitto. Per spegnerla premi di nuovo NVDA+Alt+L.</p>
+<p>Nelle impostazioni scegli ogni quanti secondi al massimo può parlare (2, 3, 5, 10 o 15). Con meno secondi senti più dettagli ma consumi prima le richieste gratuite di Gemini.</p>
+<p>KILLA SCHERMO prova prima il collegamento veloce di Gemini (Live API). Se non funziona con la tua chiave, passa da solo alle richieste normali, senza che tu debba fare niente. Se finiscono le richieste gratuite, te lo dice chiaramente e spegne la descrizione dal vivo: riprova dopo qualche minuto, o il giorno dopo.</p>
+
+<h2>Le lingue</h2>
+<p>KILLA SCHERMO parla italiano, inglese, spagnolo, francese e arabo: usa la lingua di NVDA, e anche Gemini ti risponde in quella lingua.</p>
 
 <h2>Se Gemini non risponde</h2>
 <p>Se Internet non va o Gemini è in difficoltà, KILLA SCHERMO prova da solo altri modelli di Gemini. Se nessuno risponde, legge il testo con l'OCR di Windows, che funziona anche senza Internet. Puoi spegnere questa scelta nelle impostazioni.</p>
 
 <h2>Privacy</h2>
-<p>Le immagini che chiedi di descrivere vengono mandate a Google per la descrizione. Con la chiave gratuita Google può usarle per migliorare i suoi servizi. Non usare KILLA SCHERMO su conti in banca, documenti medici o altre cose private. I nomi che dai ai pulsanti restano solo sul tuo computer.</p>
+<p>Le immagini che chiedi di descrivere, e quelle della descrizione dal vivo, vengono mandate a Google. Con la chiave gratuita Google può usarle per migliorare i suoi servizi. Non usare KILLA SCHERMO su conti in banca, documenti medici o altre cose private. I nomi che dai ai pulsanti restano solo sul tuo computer.</p>
 
 <h2>Aggiornamenti</h2>
-<p>KILLA SCHERMO si trova nello store degli add-on di NVDA (menu di NVDA, Strumenti, Store degli add-on). Quando esce una versione nuova, lo store te lo dice e la installi con «Aggiorna». Chi vuole provare per primo le novità può scegliere il canale di sviluppo.</p>
+<p>KILLA SCHERMO si trova nello store degli add-on di NVDA (menu di NVDA, Strumenti, Store degli add-on). Quando esce una versione nuova, lo store te lo dice e la installi con «Aggiorna».</p>
 
 <h2>Sostieni KILLA SCHERMO</h2>
-<p>KILLA SCHERMO è gratis. Se ti è utile, puoi aiutarci a fare altre app accessibili con una donazione: <a href="https://www.killarecordsgames.com/sostienici">www.killarecordsgames.com/sostienici</a>. C'è anche il pulsante «Sostieni» nelle impostazioni di KILLA SCHERMO.</p>
+<p>KILLA SCHERMO è gratis. Se ti è utile, puoi aiutarci a fare altre app accessibili con una donazione: <a href="https://www.killarecordsgames.com/sostienici">www.killarecordsgames.com/sostienici</a></p>
 
 <h2>Codice e segnalazioni</h2>
 <p>Il codice è pubblico, con licenza GPL 2: <a href="https://github.com/killarecordsgames/killa-schermo">github.com/killarecordsgames/killa-schermo</a>. Per problemi o idee scrivi a info@killarecordsgames.com.</p>

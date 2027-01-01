@@ -1,0 +1,167 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: killaSchermo 1.1.0\n"
+"Language: en\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "Non riesco a raggiungere Google. Controlla la connessione a Internet."
+msgstr "Can't reach Google. Check your Internet connection."
+
+msgid "Google non accetta la chiave. Controllala nelle impostazioni di NVDA, categoria KILLA SCHERMO."
+msgstr "Google doesn't accept the key. Check it in the NVDA settings, KILLA SCHERMO category."
+
+msgid "Hai finito le richieste gratuite di Gemini per adesso. Riprova tra qualche minuto, oppure domani se è finita la quota del giorno."
+msgstr "You've used up Gemini's free requests for now. Try again in a few minutes, or tomorrow if the daily quota has run out."
+
+msgid "Google non ha voluto descrivere questa immagine."
+msgstr "Google refused to describe this image."
+
+msgid "Nome per questo elemento (lascia vuoto per cancellare il nome):"
+msgstr "Name for this element (leave empty to delete the name):"
+
+msgid "Chiave di Google Gemini:"
+msgstr "Google Gemini key:"
+
+msgid "Descrizioni:"
+msgstr "Descriptions:"
+
+msgid "Descrizione dal vivo: descrivi al massimo ogni"
+msgstr "Live description: describe at most every"
+
+msgid "Provo la chiave…"
+msgstr "Testing the key…"
+
+msgid "Manca la chiave di Google Gemini. Ti apro le impostazioni di KILLA SCHERMO."
+msgstr "The Google Gemini key is missing. Opening the KILLA SCHERMO settings."
+
+msgid "Descrizione dal vivo accesa. Premi di nuovo NVDA più alt più L per spegnerla."
+msgstr "Live description on. Press NVDA plus alt plus L again to turn it off."
+
+msgid "Accende o spegne la descrizione dal vivo: mentre guardi un video, descrive da sola quello che cambia sullo schermo"
+msgstr "Turns live description on or off: while you watch a video, it describes by itself what changes on the screen"
+
+msgid "Descrizione dal vivo spenta."
+msgstr "Live description off."
+
+msgid "Descrivo la finestra…"
+msgstr "Describing the window…"
+
+msgid "Descrivo l'oggetto…"
+msgstr "Describing the object…"
+
+msgid "Descrive con l'intelligenza artificiale l'oggetto dove si trova NVDA. Premuto due volte, descrive tutto lo schermo"
+msgstr "Describes with artificial intelligence the object where NVDA is. Pressed twice, describes the whole screen"
+
+msgid "Descrive con l'intelligenza artificiale la finestra in primo piano"
+msgstr "Describes with artificial intelligence the window in the foreground"
+
+msgid "Che cosa vuoi sapere su quello che ho descritto?"
+msgstr "What do you want to know about what I described?"
+
+msgid "KILLA SCHERMO - Domanda"
+msgstr "KILLA SCHERMO - Question"
+
+msgid "Fa una domanda sull'ultima cosa descritta"
+msgstr "Asks a question about the last thing described"
+
+msgid "Mostra l'ultima descrizione in una finestra, per leggerla con calma o copiarla"
+msgstr "Shows the last description in a window, to read it calmly or copy it"
+
+msgid "Guardo l'elemento…"
+msgstr "Looking at the element…"
+
+msgid "Dà un nome al pulsante o all'icona dove si trova NVDA. Da quel momento NVDA lo legge con quel nome. Lasciando il nome vuoto si cancella"
+msgstr "Gives a name to the button or icon where NVDA is. From then on NVDA reads it with that name. Leaving the name empty deletes it"
+
+msgid "KILLA SCHERMO - Dai un nome"
+msgstr "KILLA SCHERMO - Give a name"
+
+msgid "&Crea una chiave (apre il sito di Google)"
+msgstr "&Create a key (opens the Google website)"
+
+msgid "&Prova la chiave"
+msgstr "&Test the key"
+
+msgid "Prima incolla la chiave."
+msgstr "Paste the key first."
+
+msgid "Non trovo la finestra in primo piano."
+msgstr "Can't find the foreground window."
+
+msgid "Descrivo tutto lo schermo…"
+msgstr "Describing the whole screen…"
+
+msgid "Prima fai descrivere qualcosa con NVDA più alt più D."
+msgstr "First have something described with NVDA plus alt plus D."
+
+msgid "Ci penso…"
+msgstr "Thinking…"
+
+msgid "Non ho ancora descritto niente."
+msgstr "I haven't described anything yet."
+
+msgid "Questo elemento non si può riconoscere la volta dopo: non posso dargli un nome."
+msgstr "This element can't be recognized next time: I can't give it a name."
+
+msgid "KILLA SCHERMO usa Google Gemini per descrivere lo schermo. Serve una chiave gratuita: premi «Crea una chiave», accedi con il tuo account Google, crea la chiave, copiala e incollala qui."
+msgstr "KILLA SCHERMO uses Google Gemini to describe the screen. You need a free key: press «Create a key», sign in with your Google account, create the key, copy it and paste it here."
+
+msgid "Brevi (2-4 frasi)"
+msgstr "Short (2-4 sentences)"
+
+msgid "Dettagliate (fino a 12 frasi)"
+msgstr "Detailed (up to 12 sentences)"
+
+msgid "Se Gemini non risponde, leggi il testo con l'&OCR di Windows"
+msgstr "If Gemini doesn't answer, read the text with Windows &OCR"
+
+msgid "Descrizione dal vivo: usa il collegamento &veloce di Gemini (Live API) quando funziona"
+msgstr "Live description: use Gemini's &fast connection (Live API) when it works"
+
+msgid "&Sostieni KILLA SCHERMO con una donazione (apre il sito di Killa Records)"
+msgstr "&Support KILLA SCHERMO with a donation (opens the Killa Records website)"
+
+msgid "Attenzione: le immagini che chiedi di descrivere vengono mandate a Google. Non usarlo su documenti privati come conti in banca o documenti medici."
+msgstr "Warning: the images you ask to describe are sent to Google. Don't use it on private documents such as bank accounts or medical records."
+
+msgid "Gemini in questo momento non risponde."
+msgstr "Gemini isn't answering right now."
+
+msgid "Leggo il testo con l'OCR di Windows."
+msgstr "Reading the text with Windows OCR."
+
+msgid "Anche l'OCR di Windows non è disponibile."
+msgstr "Windows OCR isn't available either."
+
+msgid "Non riesco a catturare lo schermo."
+msgstr "Can't capture the screen."
+
+msgid "Questo oggetto non è visibile sullo schermo."
+msgstr "This object isn't visible on the screen."
+
+msgid "Nome cancellato."
+msgstr "Name deleted."
+
+msgid "Google non accetta questa chiave. Controlla di averla copiata tutta."
+msgstr "Google doesn't accept this key. Check that you copied all of it."
+
+msgid "Non riesco a salvare il nome."
+msgstr "Can't save the name."
+
+msgid "{n} secondi"
+msgstr "{n} seconds"
+
+msgid "La chiave funziona. Modello: {modello}."
+msgstr "The key works. Model: {modello}."
+
+msgid "Ti propongo «{nome}». Correggilo se vuoi e premi Invio."
+msgstr "I suggest «{nome}». Correct it if you like and press Enter."
+
+msgid "Salvato. Da ora NVDA lo legge «{nome}»."
+msgstr "Saved. From now on NVDA reads it as «{nome}»."
+
+msgid "La finestra del video è stata chiusa."
+msgstr "The video window was closed."
+

@@ -46,7 +46,7 @@ class Conf(dict):
 
 def prepara_nvda(cartella):
 	conf = Conf()
-	conf["killaSchermo"] = {"chiave": "buona", "dettaglio": "breve", "ocr": True}
+	conf["killaSchermo"] = {"chiave": "buona", "dettaglio": "breve", "ocr": True, "live_intervallo": 0, "live_api": True}
 	navigatore = {"o": Oggetto((10, 20, 300, 200))}
 	desktop = Oggetto((0, 0, 1920, 1080))
 	_modulo("addonHandler", initTranslation=lambda: None)
@@ -90,11 +90,12 @@ def prepara_nvda(cartella):
 			return b"\x10\x20\x30\x00" * (self.w * self.h)
 
 	_modulo("screenBitmap", ScreenBitmap=SB)
+	_modulo("winUser", getAncestor=lambda h, f: h, GA_ROOT=2)
 	return types.SimpleNamespace(conf=conf, navigatore=navigatore, coda=coda, conta=conta, catture=catture, dialoghi=dialoghi)
 
 
 # ------------------------------------------------------------ server finto
-STATO = {"modelli": [], "risposte": {}, "richieste": []}
+STATO = {"modelli": [], "modelli_live": [], "risposte": {}, "richieste": []}
 
 
 class Finto(BaseHTTPRequestHandler):
@@ -112,7 +113,9 @@ class Finto(BaseHTTPRequestHandler):
 	def do_GET(self):
 		if self.headers.get("x-goog-api-key") != "buona":
 			return self._manda(400, {"error": {"message": "API key not valid. Please pass a valid API key."}})
-		self._manda(200, {"models": [{"name": "models/" + n, "supportedGenerationMethods": ["generateContent"]} for n in STATO["modelli"]]})
+		modelli = [{"name": "models/" + n, "supportedGenerationMethods": ["generateContent"]} for n in STATO["modelli"]]
+		modelli += [{"name": "models/" + n, "supportedGenerationMethods": ["bidiGenerateContent"]} for n in STATO["modelli_live"]]
+		self._manda(200, {"models": modelli})
 
 	def do_POST(self):
 		corpo = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
@@ -131,7 +134,7 @@ def risposta(testo):
 
 
 prepara_nvda(tempfile.mkdtemp())
-from killaSchermo import immagine, nomi, servizi  # noqa: E402
+from killaSchermo import immagine, live, nomi, servizi  # noqa: E402
 
 servizi.INDIRIZZO = f"http://127.0.0.1:{server.server_port}/v1beta"
 
@@ -182,6 +185,15 @@ class ProveServizi(unittest.TestCase):
 		self.assertEqual([r[0] for r in STATO["richieste"]], ["gemini-3.7-flash", "gemini-3.6-flash"])
 		corpo = STATO["richieste"][1][1]
 		self.assertIn("italiano", corpo["system_instruction"]["parts"][0]["text"])
+		servizi.chiedi("buona", ["gemini-3.6-flash"], [], servizi.nome_lingua("ar"))
+		self.assertIn("arabo", STATO["richieste"][-1][1]["system_instruction"]["parts"][0]["text"])
+
+	def test_lingue(self):
+		self.assertEqual(servizi.nome_lingua("en_GB"), "inglese")
+		self.assertEqual(servizi.nome_lingua("es"), "spagnolo")
+		self.assertEqual(servizi.nome_lingua("fr_FR"), "francese")
+		self.assertEqual(servizi.nome_lingua("it"), "italiano")
+		self.assertEqual(servizi.nome_lingua("de"), "inglese")  # lingue che non conosciamo: inglese
 
 	def test_chiave_rifiutata_si_ferma(self):
 		STATO["risposte"] = {"a": (400, {"error": {"message": "API key not valid."}}), "b": risposta("x")}
@@ -229,6 +241,100 @@ class ProveNomi(unittest.TestCase):
 			self.assertEqual(a.nome("x", nomi.descrizione("c", "BUTTON", "invia", (500, 2, 3, 4))), "Invia")
 			self.assertIsNone(a.nome("x", nomi.descrizione("c", "BUTTON", "altro", (1, 2, 3, 4))))
 			self.assertIsNone(a.nome("x", None))
+
+
+class WSFinto:
+	"""Fa finta di essere il collegamento Live di Google."""
+
+	def __init__(self, risposte):
+		self.mandati, self.risposte, self.chiuso = [], list(risposte), False
+
+	def manda(self, t):
+		self.mandati.append(json.loads(t))
+
+	def ricevi(self):
+		if not self.risposte:
+			raise live.ErroreWebSocket("collegamento chiuso")
+		return json.dumps(self.risposte.pop(0))
+
+	def chiudi(self):
+		self.chiuso = True
+
+
+class ProveLive(unittest.TestCase):
+	def test_impronta_e_cambio(self):
+		nero = b"\x00\x00\x00\x00" * 100
+		bianco = b"\xff\xff\xff\x00" * 100
+		a, b = live.impronta(nero, 10, 10), live.impronta(bianco, 10, 10)
+		self.assertEqual(len(a), 100)
+		self.assertFalse(live.cambiata(a, a))
+		self.assertTrue(live.cambiata(a, b))
+		poco = bytearray(a)
+		poco[0] = 255  # un pixel solo: non è una scena nuova
+		self.assertFalse(live.cambiata(a, bytes(poco)))
+		self.assertTrue(live.cambiata(None, a))
+
+	def test_niente(self):
+		self.assertTrue(live.niente("NIENTE."))
+		self.assertTrue(live.niente(" niente "))
+		self.assertTrue(live.niente(""))
+		self.assertTrue(live.niente("Nothing"))
+		self.assertFalse(live.niente("Niente di grave: entra un uomo."[:0] + "Entra un uomo con un cane."))
+
+	def test_cornice_websocket(self):
+		c = live.cornice("ciao", b"\x01\x02\x03\x04")
+		self.assertEqual(c[0], 0x81)
+		self.assertEqual(c[1], 0x80 | 4)
+		self.assertEqual(bytes(x ^ c[2 + i % 4] for i, x in enumerate(c[6:])), b"ciao")
+		lunga = live.cornice("x" * 300)
+		self.assertEqual(lunga[1], 0x80 | 126)
+		self.assertEqual(struct.unpack(">H", lunga[2:4])[0], 300)
+
+	def test_sessione_testo(self):
+		ws = WSFinto([
+			{"setupComplete": {}},
+			{"serverContent": {"modelTurn": {"parts": [{"inlineData": {"mimeType": "audio/pcm", "data": "AAAA"}}]}}},
+			{"serverContent": {"outputTranscription": {"text": "Entra una "}}},
+			{"serverContent": {"outputTranscription": {"text": "ragazza."}}},
+			{"serverContent": {"turnComplete": True}},
+		])
+		s = live.SessioneLive("k", "gemini-live", "istr", aperta=lambda: ws).apri()
+		self.assertEqual(s.chiedi(b"png", "cosa cambia?"), "Entra una ragazza.")
+		setup = ws.mandati[0]["setup"]
+		self.assertEqual(setup["generationConfig"]["responseModalities"], ["AUDIO"])
+		self.assertIn("outputAudioTranscription", setup)
+		self.assertEqual(ws.mandati[1]["realtimeInput"]["video"]["mimeType"], "image/png")
+		self.assertEqual(ws.mandati[2]["clientContent"]["turns"][0]["parts"], [{"text": "cosa cambia?"}])
+		self.assertTrue(ws.mandati[2]["clientContent"]["turnComplete"])
+
+	def test_ordine_modelli_live(self):
+		nomi_ = ["gemini-3.1-flash-live-preview", "gemini-3.8-live-extended-thinking", "gemini-3.8-live"]
+		STATO["modelli_live"] = nomi_
+		self.assertEqual(servizi.modelli_live("buona"), ["gemini-3.8-live", "gemini-3.1-flash-live-preview", "gemini-3.8-live-extended-thinking"])
+		STATO["modelli_live"] = []
+
+	def test_sessione_solo_testo_se_la_voce_non_va(self):
+		prima = WSFinto([{"error": {"message": "AUDIO non supportato"}}])
+		seconda = WSFinto([
+			{"setupComplete": {}},
+			{"serverContent": {"modelTurn": {"parts": [{"text": "Una macchina rossa."}]}, "turnComplete": True}},
+		])
+		coda = [prima, seconda]
+		s = live.SessioneLive("k", "m", "i", aperta=lambda: coda.pop(0)).apri()
+		self.assertTrue(prima.chiuso)
+		self.assertEqual(seconda.mandati[0]["setup"]["generationConfig"]["responseModalities"], ["TEXT"])
+		self.assertEqual(s.chiedi(b"png", "?"), "Una macchina rossa.")
+
+	def test_sessione_chiusa_dal_server(self):
+		ws = WSFinto([{"setupComplete": {}}])
+		s = live.SessioneLive("k", "m", "i", aperta=lambda: ws).apri()
+		with self.assertRaises(live.ErroreLive):
+			s.chiedi(b"png", "?")
+		self.assertTrue(ws.chiuso)
+
+	def test_setup_sempre_rifiutato(self):
+		with self.assertRaises(live.ErroreLive):
+			live.SessioneLive("k", "m", "i", aperta=lambda: WSFinto([{"error": {}}])).apri()
 
 
 def svuota(coda, attesa=5):
@@ -324,6 +430,91 @@ class ProveAddon(unittest.TestCase):
 		altro = Oggetto((500, 50, 24, 24))
 		self.p.event_NVDAObject_init(altro)
 		self.assertEqual(altro.name, "")
+
+
+	def test_dal_vivo_senza_live_api_usa_le_foto(self):
+		# il server finto non ha modelli Live: si passa da soli alle richieste normali
+		STATO["risposte"] = {"gemini-3.7-flash": risposta("Un uomo corre sulla spiaggia.")}
+		self.p.script_dal_vivo(None)
+		svuota(self.n.coda, 2.5)
+		self.p.script_dal_vivo(None)
+		svuota(self.n.coda, 0.3)
+		self.assertTrue(DETTI[0].startswith("Descrizione dal vivo accesa."))
+		self.assertIn("Un uomo corre sulla spiaggia.", DETTI)
+		self.assertEqual(DETTI[-1], "Descrizione dal vivo spenta.")
+		self.assertEqual(DETTI.count("Un uomo corre sulla spiaggia."), 1)  # lo schermo non cambia: una sola descrizione
+		testo = STATO["richieste"][0][1]["contents"][0]["parts"][1]["text"]
+		self.assertIn("video", testo)
+		self.assertLessEqual(max(self.n.catture[-1][4:]), 768)
+
+	def test_dal_vivo_con_live_api(self):
+		STATO["modelli_live"] = ["gemini-3.8-live"]
+		chieste = []
+
+		class SessioneFinta:
+			def __init__(self, chiave, modello, istruzioni, aperta=None):
+				self.modello, self.istruzioni = modello, istruzioni
+				chieste.append(("apri", modello, istruzioni))
+
+			def apri(self):
+				return self
+
+			def chiedi(self, png, testo):
+				chieste.append(("chiedi", testo))
+				return "Entra un cane."
+
+			def chiudi(self):
+				chieste.append(("chiudi",))
+
+		vera = self.mod.live.SessioneLive
+		self.mod.live.SessioneLive = SessioneFinta
+		try:
+			self.p.script_dal_vivo(None)
+			svuota(self.n.coda, 2.5)
+			self.p.script_dal_vivo(None)
+			svuota(self.n.coda, 0.3)
+		finally:
+			self.mod.live.SessioneLive = vera
+			STATO["modelli_live"] = []
+		self.assertIn("Entra un cane.", DETTI)
+		self.assertEqual(chieste[0][1], "gemini-3.8-live")
+		self.assertIn("italiano", chieste[0][2])
+		self.assertEqual(chieste[-1], ("chiudi",))
+		self.assertEqual([r for r in STATO["richieste"] if "generateContent" in str(r)], [])
+		self.assertEqual(STATO["richieste"], [])  # nessuna richiesta normale: ha risposto la Live API
+
+	def test_dal_vivo_quota_finita(self):
+		STATO["risposte"] = {"gemini-3.7-flash": (429, {"error": {"message": "quota"}}), "gemini-3.6-flash": (429, {"error": {"message": "quota"}})}
+		self.p.script_dal_vivo(None)
+		svuota(self.n.coda, 2.5)
+		self.assertTrue(DETTI[-1].startswith("Hai finito le richieste gratuite di Gemini"))
+		self.assertTrue(DETTI[-1].endswith("Descrizione dal vivo spenta."))
+		self.assertIsNone(self.p.live)
+
+
+class ProveTraduzioni(unittest.TestCase):
+	def test_tutte_le_frasi_tradotte(self):
+		import ast
+		import gettext
+
+		codice = os.path.join(QUI, "..", "addon", "globalPlugins", "killaSchermo", "__init__.py")
+		albero = ast.parse(open(codice, encoding="utf-8").read())
+		frasi = {
+			n.args[0].value
+			for n in ast.walk(albero)
+			if isinstance(n, ast.Call) and getattr(n.func, "id", None) == "_" and n.args and isinstance(n.args[0], ast.Constant)
+		}
+		self.assertGreater(len(frasi), 40)
+		cartella = os.path.join(QUI, "..", "addon", "locale")
+		for lingua in ("en", "es", "fr", "ar"):
+			t = gettext.translation("nvda", cartella, [lingua])
+			mancano = [f for f in frasi if t.gettext(f) == f]
+			self.assertEqual(mancano, [], lingua)
+			for f in frasi:
+				if "{" in f:
+					t.gettext(f).format(n=5, modello="m", nome="x")
+			self.assertTrue(os.path.exists(os.path.join(QUI, "..", "addon", "doc", lingua, "readme.html")))
+			self.assertTrue(os.path.exists(os.path.join(cartella, lingua, "manifest.ini")))
 
 
 if __name__ == "__main__":
