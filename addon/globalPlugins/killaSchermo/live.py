@@ -219,7 +219,8 @@ class SessioneLive:
 			raise ErroreLive("sessione chiusa")
 		# l'immagine va come fotogramma video, poi la domanda chiude il turno
 		fotogramma = {"realtimeInput": {"video": {"mimeType": "image/png", "data": base64.b64encode(png).decode("ascii")}}}
-		domanda = {"clientContent": {"turns": [{"role": "user", "parts": [{"text": testo}]}], "turnComplete": True}}
+		# anche la domanda va nello stesso flusso in tempo reale, così arriva dopo l'immagine
+		domanda = {"realtimeInput": {"text": testo}}
 		try:
 			self.ws.manda(json.dumps(fotogramma))
 			self.ws.manda(json.dumps(domanda))

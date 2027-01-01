@@ -117,8 +117,8 @@ msgstr "مفصّلة (حتى 12 جملة)"
 msgid "Se Gemini non risponde, leggi il testo con l'&OCR di Windows"
 msgstr "إذا لم يستجب Gemini، اقرأ النص باستخدام &OCR في Windows"
 
-msgid "Descrizione dal vivo: usa il collegamento &veloce di Gemini (Live API) quando funziona"
-msgstr "الوصف المباشر: استخدم الاتصال ال&سريع لـ Gemini (Live API) عندما يعمل"
+msgid "Descrizione dal vivo: prova il collegamento &veloce di Gemini (Live API, sperimentale)"
+msgstr "الوصف المباشر: جرّب الاتصال ال&سريع لـ Gemini (Live API، تجريبي)"
 
 msgid "&Sostieni KILLA SCHERMO con una donazione (apre il sito di Killa Records)"
 msgstr "&ادعم KILLA SCHERMO بتبرع (يفتح موقع Killa Records)"

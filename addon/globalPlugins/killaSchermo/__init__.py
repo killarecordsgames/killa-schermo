@@ -34,7 +34,7 @@ config.conf.spec[SEZIONE] = {
 	"dettaglio": "option('breve', 'dettagliata', default='breve')",
 	"ocr": "boolean(default=True)",
 	"live_intervallo": "integer(default=5, min=2, max=30)",
-	"live_api": "boolean(default=True)",
+	"live_api": "boolean(default=False)",
 }
 INDIRIZZO_CHIAVE = "https://aistudio.google.com/apikey"
 INDIRIZZO_SOSTIENI = "https://www.killarecordsgames.com/sostienici"
@@ -223,7 +223,7 @@ class PannelloSchermo(settingsDialogs.SettingsPanel):
 		attuale = _impostazione("live_intervallo")
 		self.intervallo.SetSelection(min(range(len(self.scelte_live)), key=lambda i: abs(self.scelte_live[i] - attuale)))
 		self.live_api = h.addItem(
-			wx.CheckBox(self, label=_("Descrizione dal vivo: usa il collegamento &veloce di Gemini (Live API) quando funziona"))
+			wx.CheckBox(self, label=_("Descrizione dal vivo: prova il collegamento &veloce di Gemini (Live API, sperimentale)"))
 		)
 		self.live_api.SetValue(_impostazione("live_api"))
 		sostieni = h.addItem(wx.Button(self, label=_("&Sostieni KILLA SCHERMO con una donazione (apre il sito di Killa Records)")))

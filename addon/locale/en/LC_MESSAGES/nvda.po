@@ -117,8 +117,8 @@ msgstr "Detailed (up to 12 sentences)"
 msgid "Se Gemini non risponde, leggi il testo con l'&OCR di Windows"
 msgstr "If Gemini doesn't answer, read the text with Windows &OCR"
 
-msgid "Descrizione dal vivo: usa il collegamento &veloce di Gemini (Live API) quando funziona"
-msgstr "Live description: use Gemini's &fast connection (Live API) when it works"
+msgid "Descrizione dal vivo: prova il collegamento &veloce di Gemini (Live API, sperimentale)"
+msgstr "Live description: try Gemini's &fast connection (Live API, experimental)"
 
 msgid "&Sostieni KILLA SCHERMO con una donazione (apre il sito di Killa Records)"
 msgstr "&Support KILLA SCHERMO with a donation (opens the Killa Records website)"

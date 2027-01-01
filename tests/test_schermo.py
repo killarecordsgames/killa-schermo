@@ -46,7 +46,7 @@ class Conf(dict):
 
 def prepara_nvda(cartella):
 	conf = Conf()
-	conf["killaSchermo"] = {"chiave": "buona", "dettaglio": "breve", "ocr": True, "live_intervallo": 0, "live_api": True}
+	conf["killaSchermo"] = {"chiave": "buona", "dettaglio": "breve", "ocr": True, "live_intervallo": 0, "live_api": False}
 	navigatore = {"o": Oggetto((10, 20, 300, 200))}
 	desktop = Oggetto((0, 0, 1920, 1080))
 	_modulo("addonHandler", initTranslation=lambda: None)
@@ -304,8 +304,7 @@ class ProveLive(unittest.TestCase):
 		self.assertEqual(setup["generationConfig"]["responseModalities"], ["AUDIO"])
 		self.assertIn("outputAudioTranscription", setup)
 		self.assertEqual(ws.mandati[1]["realtimeInput"]["video"]["mimeType"], "image/png")
-		self.assertEqual(ws.mandati[2]["clientContent"]["turns"][0]["parts"], [{"text": "cosa cambia?"}])
-		self.assertTrue(ws.mandati[2]["clientContent"]["turnComplete"])
+		self.assertEqual(ws.mandati[2]["realtimeInput"]["text"], "cosa cambia?")
 
 	def test_ordine_modelli_live(self):
 		nomi_ = ["gemini-3.1-flash-live-preview", "gemini-3.8-live-extended-thinking", "gemini-3.8-live"]
@@ -449,6 +448,7 @@ class ProveAddon(unittest.TestCase):
 
 	def test_dal_vivo_con_live_api(self):
 		STATO["modelli_live"] = ["gemini-3.8-live"]
+		self.n.conf["killaSchermo"]["live_api"] = True
 		chieste = []
 
 		class SessioneFinta:

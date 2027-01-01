@@ -117,8 +117,8 @@ msgstr "Detalladas (hasta 12 frases)"
 msgid "Se Gemini non risponde, leggi il testo con l'&OCR di Windows"
 msgstr "Si Gemini no responde, leer el texto con el &OCR de Windows"
 
-msgid "Descrizione dal vivo: usa il collegamento &veloce di Gemini (Live API) quando funziona"
-msgstr "Descripción en directo: usar la conexión &rápida de Gemini (Live API) cuando funcione"
+msgid "Descrizione dal vivo: prova il collegamento &veloce di Gemini (Live API, sperimentale)"
+msgstr "Descripción en directo: probar la conexión &rápida de Gemini (Live API, experimental)"
 
 msgid "&Sostieni KILLA SCHERMO con una donazione (apre il sito di Killa Records)"
 msgstr "&Apoya KILLA SCHERMO con un donativo (abre la web de Killa Records)"
