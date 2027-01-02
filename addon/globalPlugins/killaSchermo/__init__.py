@@ -403,7 +403,7 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 			"descrive da sola quello che cambia sullo schermo"
 		),
 		category=CATEGORIA,
-		gesture="kb:NVDA+alt+l",
+		gesture="kb:NVDA+alt+,",
 	)
 	def script_dal_vivo(self, gesture):
 		if self.live:
